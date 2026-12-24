@@ -2,13 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Hanok House</title>
     <meta name="description" content="A modern Korean street-food kitchen drop-build menu featuring sizzling bibimbap, steamed dumplings, and double-fried chicken." />
     <meta property="og:title" content="Hanok House" />
     <meta property="og:description" content="A modern Korean street-food kitchen drop-build menu featuring sizzling bibimbap, steamed dumplings, and double-fried chicken." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0b'/%3E%3Cpath d='M7 14L16 8l9 6M9 14v10M23 14v10M13 24v-6h6v6' fill='none' stroke='%23efe3cf' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='7' y1='24' x2='25' y2='24' stroke='%23b9803a' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
     <link rel="preload" href="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184711_d059fa76-242b-4d56-897a-73776729d4f7.mp4" as="video" type="video/mp4" crossorigin />
     <style>
       @font-face {
@@ -43,12 +44,12 @@
         --accent: #b9803a;
         --muted: #958a80;
         --btn-text: #16120f;
-        --seg-active: #8a6a3c;
+        --seg-active: #73572f;
         --seg-text: #f6ecdc;
         --serif: Gelasio, Georgia, serif;
         --caps: Montserrat, Arial, sans-serif;
         --sans: Inter, Arial, sans-serif;
-        --u: min(calc(100vw / 1440), calc(100vh / 810));
+        --u: clamp(0.82px, min(calc(100vw / 1440), calc(100vh / 810)), 1.15px);
       }
 
       * {
@@ -61,6 +62,7 @@
       body {
         height: 100%;
         overflow: hidden;
+        overscroll-behavior: none;
         background: var(--stage);
         color: var(--cream);
         -webkit-font-smoothing: antialiased;
@@ -73,12 +75,26 @@
         background: none;
         border: 0;
         cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
       }
 
       button:focus-visible,
       a:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
       }
 
       /* Fixed navigation */
@@ -124,6 +140,14 @@
         display: flex;
         align-items: center;
         gap: calc(66 * var(--u));
+      }
+
+      @media (max-width: 1240px) and (min-width: 821px) {
+        .links {
+          left: 50%;
+          transform: translateX(-50%);
+          gap: calc(44 * var(--u));
+        }
       }
 
       .links button {
@@ -243,27 +267,35 @@
         transition: transform .55s cubic-bezier(.65, 0, .35, 1), width .55s cubic-bezier(.65, 0, .35, 1);
       }
 
+      /* Mobile menu toggle (hidden on desktop) */
+      .menu-btn {
+        display: none;
+      }
+
       /* Full-screen track & sections */
       main.track {
         position: fixed;
         inset: 0;
+        height: 100vh;
+        height: 100dvh;
         transform: translateY(0);
         will-change: transform;
         transition: transform .8s cubic-bezier(.65, 0, .35, 1);
+        touch-action: none;
       }
 
       section.sec {
         position: absolute;
         left: 0;
         right: 0;
-        height: 100vh;
+        height: 100%;
         overflow: hidden;
         background: var(--stage);
       }
 
       section.sec:nth-of-type(1) { top: 0; }
-      section.sec:nth-of-type(2) { top: 100vh; }
-      section.sec:nth-of-type(3) { top: 200vh; }
+      section.sec:nth-of-type(2) { top: 100%; }
+      section.sec:nth-of-type(3) { top: 200%; }
 
       section.sec::before {
         content: "";
@@ -424,6 +456,8 @@
       .step button {
         width: calc(28 * var(--u));
         height: calc(28 * var(--u));
+        min-width: 30px;
+        min-height: 30px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -457,10 +491,27 @@
         font-weight: 500;
         font-size: calc(23 * var(--u));
         white-space: nowrap;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+        display: inline-grid;
+        place-items: center;
         transition: transform .2s ease, opacity .2s ease;
+      }
+
+      .add .lbl-default,
+      .add .lbl-done {
+        grid-area: 1 / 1;
+        transition: opacity .2s ease;
+      }
+
+      .add .lbl-done {
+        opacity: 0;
+      }
+
+      .add.added .lbl-default {
+        opacity: 0;
+      }
+
+      .add.added .lbl-done {
+        opacity: 1;
       }
 
       .add:hover {
@@ -505,8 +556,13 @@
         color: var(--seg-text);
       }
 
-      .opts + .add {
+      .opts + .row {
         margin-top: calc(36 * var(--u));
+      }
+
+      .chev {
+        min-width: 44px;
+        min-height: 32px;
       }
 
       /* Bottom chevron */
@@ -562,9 +618,11 @@
         bottom: 0;
         z-index: 31;
         width: min(420px, 100vw);
+        height: 100vh;
+        height: 100dvh;
         background: #131110;
         border-left: 1px solid rgba(239, 227, 207, .16);
-        padding: 32px 28px;
+        padding: max(28px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
         display: flex;
         flex-direction: column;
         transform: translateX(100%);
@@ -592,8 +650,9 @@
       }
 
       .panel-close {
-        width: 36px;
-        height: 36px;
+        width: 44px;
+        height: 44px;
+        margin-right: -10px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -608,11 +667,43 @@
       .panel-body {
         flex: 1;
         overflow-y: auto;
+        touch-action: pan-y;
+        -webkit-overflow-scrolling: touch;
         padding: 24px 0;
         font-family: var(--sans);
         font-size: 15px;
         line-height: 1.65;
         color: var(--muted);
+      }
+
+      .nav-sheet-list {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .nav-sheet-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 18px 0;
+        border-bottom: 1px solid rgba(239, 227, 207, .12);
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 22px;
+        color: var(--cream);
+        text-align: left;
+      }
+
+      .nav-sheet-item span:last-child {
+        font-family: var(--caps);
+        font-size: 11px;
+        letter-spacing: .14em;
+        color: var(--muted);
+      }
+
+      .nav-sheet-item.active span:first-child {
+        color: var(--accent);
       }
 
       .panel-body p + p {
@@ -771,21 +862,25 @@
       /* Small screens */
       @media (max-width: 820px), (max-aspect-ratio: 3/4) {
         :root {
-          --m: min(calc(100vw / 390), 1.3px);
+          --m: clamp(0.84px, min(calc(100vw / 390), 1.12px), 1.12px);
         }
 
         header.nav {
-          height: calc(116 * var(--m));
+          height: calc(104 * var(--m) + env(safe-area-inset-top));
+          padding-top: env(safe-area-inset-top);
+          background: linear-gradient(180deg, rgba(12, 11, 11, .92) 0%, rgba(12, 11, 11, .6) 72%, rgba(12, 11, 11, 0) 100%);
         }
 
         .bar {
-          left: calc(16 * var(--m));
-          right: calc(16 * var(--m));
-          height: calc(62 * var(--m));
+          top: env(safe-area-inset-top);
+          left: calc(18 * var(--m));
+          right: calc(18 * var(--m));
+          height: calc(54 * var(--m));
         }
 
         .wordmark {
-          font-size: calc(17 * var(--m));
+          font-size: calc(16 * var(--m));
+          letter-spacing: .24em;
           margin-left: 0;
         }
 
@@ -794,52 +889,103 @@
         }
 
         .bag {
-          right: 0;
-          width: calc(26 * var(--m));
-          height: calc(28 * var(--m));
+          right: calc(38 * var(--m));
+          width: 40px;
+          height: 40px;
+          padding: 7px;
         }
 
         .bag-count {
-          font-size: calc(9.5 * var(--m));
+          font-size: 9.5px;
+          top: 60%;
+        }
+
+        .menu-btn {
+          position: absolute;
+          right: -6px;
+          width: 40px;
+          height: 40px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: var(--cream);
+        }
+
+        .menu-btn svg {
+          width: 20px;
+          height: 20px;
+          display: block;
         }
 
         .tabs {
-          top: calc(76 * var(--m));
-          gap: calc(16 * var(--m));
+          top: calc(64 * var(--m) + env(safe-area-inset-top));
+          gap: calc(14 * var(--m));
+          padding: 0 calc(16 * var(--m));
         }
 
         .tab {
-          font-size: calc(12 * var(--m));
+          font-size: calc(11.5 * var(--m));
           letter-spacing: .12em;
+          padding: calc(7 * var(--m)) calc(4 * var(--m));
         }
 
         .tabs i {
-          height: calc(14 * var(--m));
+          height: calc(13 * var(--m));
         }
 
         .line {
-          top: calc(28 * var(--m));
+          top: calc(29 * var(--m));
         }
 
         .media img,
         .media video {
           top: auto;
           bottom: 0;
-          height: 62%;
-          object-position: 68% 50%;
+          height: 46%;
+          object-position: 70% 56%;
         }
 
         section.sec:nth-of-type(2) .media img,
         section.sec:nth-of-type(2) .media video {
-          object-position: 60% 50%;
+          object-position: 59% 55%;
+        }
+
+        section.sec:nth-of-type(3) .media img,
+        section.sec:nth-of-type(3) .media video {
+          object-position: 66% 54%;
         }
 
         section.sec::before {
           display: none;
         }
 
+        section.sec::after,
         section.sec:nth-of-type(2)::after {
-          background: linear-gradient(180deg, rgba(12, 11, 11, .72) 0%, rgba(12, 11, 11, 0) 26%);
+          background: linear-gradient(
+            180deg,
+            rgba(12, 11, 11, .95) 0%,
+            rgba(12, 11, 11, .84) 36%,
+            rgba(12, 11, 11, .28) 54%,
+            rgba(12, 11, 11, 0) 68%
+          );
+        }
+
+        .media::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: calc(54% - 2px);
+          height: 20%;
+          pointer-events: none;
+          z-index: 2;
+          background: linear-gradient(
+            180deg,
+            #0c0b0b 0%,
+            rgba(12, 11, 11, .88) 30%,
+            rgba(12, 11, 11, .38) 65%,
+            rgba(12, 11, 11, 0) 100%
+          );
         }
 
         .media::after {
@@ -847,38 +993,42 @@
           position: absolute;
           left: 0;
           right: 0;
-          top: calc(38% - 1px);
-          height: 32%;
+          bottom: 0;
+          height: calc(70 * var(--m) + env(safe-area-inset-bottom));
           pointer-events: none;
           z-index: 2;
           background: linear-gradient(
-            180deg,
-            #0c0b0b 0%,
-            rgba(12, 11, 11, .85) 25%,
-            rgba(12, 11, 11, .4) 60%,
+            0deg,
+            rgba(12, 11, 11, .82) 0%,
+            rgba(12, 11, 11, .24) 55%,
             rgba(12, 11, 11, 0) 100%
           );
         }
 
         .copy,
         section.sec:nth-of-type(3) .copy {
-          left: calc(22 * var(--m));
-          width: calc(346 * var(--m));
-          top: calc(122 * var(--m));
+          left: calc(20 * var(--m));
+          right: calc(20 * var(--m));
+          width: auto;
+          max-width: calc(440 * var(--m));
+          top: calc(118 * var(--m) + env(safe-area-inset-top));
         }
 
         .title {
-          font-size: calc(40 * var(--m));
+          font-size: calc(41 * var(--m));
+          line-height: 1.02;
+          text-wrap: balance;
         }
 
         .desc {
           font-size: calc(14 * var(--m));
-          margin-top: calc(12 * var(--m));
+          line-height: 1.45;
+          margin-top: calc(10 * var(--m));
         }
 
         .size {
           font-size: calc(13 * var(--m));
-          margin-top: calc(8 * var(--m));
+          margin-top: calc(7 * var(--m));
         }
 
         .price {
@@ -887,26 +1037,28 @@
         }
 
         .size + .price {
-          margin-top: calc(8 * var(--m));
+          margin-top: calc(10 * var(--m));
         }
 
         .row,
-        section.sec:nth-of-type(2) .row {
-          margin-top: calc(16 * var(--m));
+        section.sec:nth-of-type(2) .row,
+        .opts + .row {
+          margin-top: calc(14 * var(--m));
           gap: calc(12 * var(--m));
         }
 
         .step {
           width: calc(118 * var(--m));
-          height: calc(44 * var(--m));
-          padding: 0 calc(14 * var(--m));
+          height: 44px;
+          padding: 0 calc(12 * var(--m));
           font-size: calc(16 * var(--m));
           border-radius: calc(10 * var(--m));
+          flex-shrink: 0;
         }
 
         .step button {
-          width: calc(26 * var(--m));
-          height: calc(26 * var(--m));
+          width: 30px;
+          height: 30px;
         }
 
         .step svg {
@@ -915,44 +1067,298 @@
         }
 
         .add {
-          height: calc(44 * var(--m));
+          height: 44px;
           padding: 0 calc(22 * var(--m));
           font-size: calc(16 * var(--m));
           border-radius: calc(10 * var(--m));
-          min-width: 0;
+          min-width: calc(148 * var(--m));
         }
 
         .opts {
+          display: flex;
+          width: auto;
+          max-width: 100%;
           margin-top: calc(14 * var(--m));
           border-radius: calc(8 * var(--m));
         }
 
         .opts button {
-          height: calc(40 * var(--m));
-          padding: 0 calc(13 * var(--m));
+          flex: 1 1 auto;
+          height: 44px;
+          padding: 0 calc(11 * var(--m));
           font-size: calc(13 * var(--m));
         }
 
-        .opts + .add {
-          margin-top: calc(14 * var(--m));
-        }
-
         .chev {
-          bottom: calc(18 * var(--m));
-          width: calc(26 * var(--m));
-          height: calc(15 * var(--m));
+          bottom: max(calc(14 * var(--m)), env(safe-area-inset-bottom));
+          width: 44px;
+          height: 32px;
+          padding: 8px;
         }
       }
 
-      @media (max-width: 820px) and (min-width: 600px), (max-aspect-ratio: 3/4) and (min-width: 600px) {
-        .media img,
-        .media video {
-          height: 52%;
+      /* Very narrow phones (320px–360px) */
+      @media (max-width: 360px) {
+        .opts button {
+          padding: 0 7px;
+          font-size: 12px;
         }
 
+        .title {
+          font-size: 36px;
+        }
+
+        .tabs {
+          gap: 10px;
+        }
+
+        .step {
+          width: 106px;
+          padding: 0 10px;
+        }
+
+        .add {
+          padding: 0 16px;
+          min-width: 136px;
+          font-size: 15px;
+        }
+      }
+
+      /* Short phones (e.g., iPhone SE 320x568 or browser chrome open) */
+      @media (max-width: 820px) and (max-height: 700px) {
+        header.nav {
+          height: calc(80px + env(safe-area-inset-top));
+        }
+
+        .bar {
+          height: 46px;
+        }
+
+        .tabs {
+          top: calc(52px + env(safe-area-inset-top));
+        }
+
+        .tab {
+          font-size: 11px;
+          padding: 5px 3px;
+        }
+
+        .line {
+          top: 24px;
+        }
+
+        .media img,
+        .media video {
+          height: 38%;
+        }
+
+        .media::before {
+          top: calc(62% - 2px);
+          height: 18%;
+        }
+
+        .copy,
+        section.sec:nth-of-type(3) .copy {
+          top: calc(92px + env(safe-area-inset-top));
+        }
+
+        .title {
+          font-size: 30px;
+        }
+
+        .desc {
+          margin-top: 6px;
+          font-size: 13px;
+          line-height: 1.4;
+        }
+
+        .size {
+          margin-top: 4px;
+          font-size: 12px;
+        }
+
+        .price,
+        .size + .price {
+          margin-top: 8px;
+          font-size: 24px;
+        }
+
+        .row,
+        section.sec:nth-of-type(2) .row,
+        .opts + .row {
+          margin-top: 10px;
+        }
+
+        .opts {
+          margin-top: 10px;
+        }
+
+        .opts button,
+        .step,
+        .add {
+          height: 44px;
+        }
+      }
+
+      /* Tablets in portrait (e.g., 768x1024) */
+      @media (max-width: 820px) and (min-width: 600px), (max-aspect-ratio: 3/4) and (min-width: 600px) {
+        .copy,
+        section.sec:nth-of-type(3) .copy {
+          left: calc(36 * var(--m));
+          max-width: calc(520 * var(--m));
+          top: calc(126 * var(--m) + env(safe-area-inset-top));
+        }
+
+        .title {
+          font-size: calc(46 * var(--m));
+        }
+
+        .media img,
+        .media video {
+          height: 50%;
+        }
+
+        .media::before {
+          top: calc(50% - 2px);
+          height: 22%;
+        }
+      }
+
+      /* Landscape phones: side-by-side layout */
+      @media (max-height: 540px) and (orientation: landscape) {
+        header.nav {
+          height: 92px;
+          padding-top: env(safe-area-inset-top);
+          background: none;
+        }
+
+        .bar {
+          top: env(safe-area-inset-top);
+          left: 24px;
+          right: 24px;
+          height: 50px;
+        }
+
+        .wordmark {
+          font-size: 16px;
+          letter-spacing: .24em;
+        }
+
+        .links {
+          display: none;
+        }
+
+        .bag {
+          right: 38px;
+          width: 36px;
+          height: 36px;
+          padding: 6px;
+        }
+
+        .menu-btn {
+          position: absolute;
+          right: 0;
+          width: 36px;
+          height: 36px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .menu-btn svg {
+          width: 20px;
+          height: 20px;
+        }
+
+        .tabs {
+          top: calc(58px + env(safe-area-inset-top));
+          gap: 24px;
+        }
+
+        .tab {
+          font-size: 11px;
+        }
+
+        .line {
+          top: 26px;
+        }
+
+        .media img,
+        .media video {
+          top: 0;
+          bottom: 0;
+          height: 100%;
+          object-position: 62% 50%;
+        }
+
+        .media::before,
         .media::after {
-          top: calc(48% - 1px);
-          height: 26%;
+          display: none;
+        }
+
+        section.sec::after,
+        section.sec:nth-of-type(2)::after {
+          background: linear-gradient(90deg, rgba(12, 11, 11, .9) 0%, rgba(12, 11, 11, .68) 38%, rgba(12, 11, 11, 0) 60%);
+        }
+
+        .copy,
+        section.sec:nth-of-type(3) .copy {
+          left: 28px;
+          right: auto;
+          width: 46%;
+          top: calc(104px + env(safe-area-inset-top));
+        }
+
+        .title {
+          font-size: 32px;
+        }
+
+        .desc {
+          font-size: 13px;
+          margin-top: 8px;
+        }
+
+        .size {
+          font-size: 12px;
+          margin-top: 6px;
+        }
+
+        .price,
+        .size + .price {
+          font-size: 24px;
+          margin-top: 10px;
+        }
+
+        .row,
+        section.sec:nth-of-type(2) .row {
+          margin-top: 12px;
+          gap: 10px;
+        }
+
+        .step,
+        .add {
+          height: 38px;
+          font-size: 14px;
+        }
+
+        .opts {
+          margin-top: 10px;
+        }
+
+        .opts button {
+          height: 34px;
+          padding: 0 10px;
+          font-size: 12px;
+        }
+
+        .opts + .row {
+          margin-top: 10px;
+        }
+
+        .chev {
+          bottom: 10px;
+          width: 32px;
+          height: 22px;
         }
       }
 
@@ -971,35 +1377,40 @@
     </style>
   </head>
   <body>
-    <header class="nav">
+    <header class="nav" id="siteHeader">
       <div class="bar">
-        <a class="wordmark" href="#top" data-action="home">SEOUL STREET</a>
+        <a class="wordmark" href="#top" data-action="home">HANOK HOUSE</a>
         <nav class="links" aria-label="Primary">
           <button type="button" class="on" data-nav="menu">MENU</button>
-          <button type="button" data-nav="kitchen">OUR KITCHEN</button>
-          <button type="button" data-nav="visit">VISIT</button>
+          <button type="button" data-nav="kitchen" aria-controls="panel">OUR KITCHEN</button>
+          <button type="button" data-nav="visit" aria-controls="panel">VISIT</button>
         </nav>
-        <button type="button" class="bag" aria-label="Bag" id="bagBtn">
+        <button type="button" class="bag" aria-label="Bag" aria-expanded="false" aria-controls="panel" id="bagBtn">
           <svg viewBox="0 0 36 38" fill="none" aria-hidden="true">
             <path d="M4 12h28l-2 23H6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
             <path d="M12 15V9a6 6 0 0 1 12 0v6" stroke="currentColor" stroke-width="2" />
           </svg>
           <span class="bag-count" id="bagCount" hidden>0</span>
         </button>
+        <button type="button" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="panel" id="menuBtn">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 8h18M3 16h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
       </div>
       <div class="tabs" role="tablist" aria-label="Menu dishes">
-        <button type="button" class="tab on" role="tab" aria-selected="true" data-tab="0">BIBIMBAP</button>
+        <button type="button" class="tab on" role="tab" id="tab-0" aria-selected="true" aria-controls="panel-0" tabindex="0" data-tab="0">BIBIMBAP</button>
         <i aria-hidden="true"></i>
-        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="1">DUMPLINGS</button>
+        <button type="button" class="tab" role="tab" id="tab-1" aria-selected="false" aria-controls="panel-1" tabindex="-1" data-tab="1">DUMPLINGS</button>
         <i aria-hidden="true"></i>
-        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="2">CHICKEN</button>
+        <button type="button" class="tab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" tabindex="-1" data-tab="2">CHICKEN</button>
         <span class="line" aria-hidden="true"></span>
       </div>
     </header>
 
     <main class="track" id="track">
       <!-- Section 1: Bibimbap -->
-      <section class="sec" data-reveal="2.0" data-dish="bibimbap" aria-label="The Stone Bowl">
+      <section class="sec" id="panel-0" role="tabpanel" aria-labelledby="tab-0" data-reveal="2.0" data-dish="bibimbap">
         <div class="media">
           <img
             class="start"
@@ -1010,6 +1421,7 @@
           <video
             class="vid"
             src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184711_d059fa76-242b-4d56-897a-73776729d4f7.mp4"
+            poster="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184622_013f0a17-3d41-49a1-882a-6078dee5193c.png&w=1920&q=85"
             muted
             playsinline
             preload="auto"
@@ -1027,20 +1439,23 @@
           <p class="desc">Sizzling rice. Bulgogi beef. Gochujang.</p>
           <p class="price">$19</p>
           <div class="row">
-            <div class="step" aria-label="Quantity">
-              <button type="button" aria-label="Less" id="qtyMinus">
+            <div class="step" aria-label="Quantity for The Stone Bowl">
+              <button type="button" aria-label="Less" data-qty-dec="bibimbap">
                 <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
                   <path d="M3 9h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
                 </svg>
               </button>
-              <span id="qtyVal">1</span>
-              <button type="button" aria-label="More" id="qtyPlus">
+              <span data-qty-val="bibimbap">1</span>
+              <button type="button" aria-label="More" data-qty-inc="bibimbap">
                 <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
                   <path d="M3 9h12M9 3v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
                 </svg>
               </button>
             </div>
-            <button type="button" class="add" data-add="bibimbap">Add to order</button>
+            <button type="button" class="add" data-add="bibimbap">
+              <span class="lbl-default">Add to order</span>
+              <span class="lbl-done" aria-hidden="true">Added</span>
+            </button>
           </div>
         </div>
         <button type="button" class="chev" aria-label="Next dish" data-next="1">
@@ -1051,7 +1466,7 @@
       </section>
 
       <!-- Section 2: Dumplings -->
-      <section class="sec" data-reveal="2.2" data-dish="dumplings" aria-label="The Steamer">
+      <section class="sec" id="panel-1" role="tabpanel" aria-labelledby="tab-1" data-reveal="2.2" data-dish="dumplings" inert aria-hidden="true">
         <div class="media">
           <img
             class="start"
@@ -1062,9 +1477,11 @@
           <video
             class="vid"
             src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184714_1d925bed-7735-4b54-88fb-7e8dd1e6fd54.mp4"
+            poster="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184624_3c9880c6-a7ed-4338-865e-1dee58fff0a8.png&w=1920&q=85"
             muted
             playsinline
-            preload="auto"
+            preload="metadata"
+            crossorigin="anonymous"
           ></video>
           <img
             class="end"
@@ -1078,7 +1495,23 @@
           <p class="desc">Pork and chive. Chili soy. Twelve pieces.</p>
           <p class="price">$15</p>
           <div class="row">
-            <button type="button" class="add" data-add="dumplings">Add to order</button>
+            <div class="step" aria-label="Quantity for The Steamer">
+              <button type="button" aria-label="Less" data-qty-dec="dumplings">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M3 9h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </button>
+              <span data-qty-val="dumplings">1</span>
+              <button type="button" aria-label="More" data-qty-inc="dumplings">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M3 9h12M9 3v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+            <button type="button" class="add" data-add="dumplings">
+              <span class="lbl-default">Add to order</span>
+              <span class="lbl-done" aria-hidden="true">Added</span>
+            </button>
           </div>
         </div>
         <button type="button" class="chev" aria-label="Next dish" data-next="2">
@@ -1089,7 +1522,7 @@
       </section>
 
       <!-- Section 3: Chicken -->
-      <section class="sec" data-reveal="1.9" data-dish="chicken" aria-label="The Crunch Bucket">
+      <section class="sec" id="panel-2" role="tabpanel" aria-labelledby="tab-2" data-reveal="1.9" data-dish="chicken" inert aria-hidden="true">
         <div class="media">
           <img
             class="start"
@@ -1100,9 +1533,11 @@
           <video
             class="vid"
             src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184718_b4dc50b9-9931-46a3-929a-765435f3cb91.mp4"
+            poster="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184626_0ba33727-a4ae-48c6-956b-b7b21f6a337d.png&w=1920&q=85"
             muted
             playsinline
-            preload="auto"
+            preload="metadata"
+            crossorigin="anonymous"
           ></video>
           <img
             class="end"
@@ -1117,11 +1552,29 @@
           <p class="size">8 pieces</p>
           <p class="price">$22</p>
           <div class="opts" role="radiogroup" aria-label="Sauce">
-            <button type="button" class="on" role="radio" aria-checked="true" data-sauce="Soy garlic">Soy garlic</button>
-            <button type="button" role="radio" aria-checked="false" data-sauce="Yangnyeom">Yangnyeom</button>
-            <button type="button" role="radio" aria-checked="false" data-sauce="Honey butter">Honey butter</button>
+            <button type="button" class="on" role="radio" aria-checked="true" tabindex="0" data-sauce="Soy garlic">Soy garlic</button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-sauce="Yangnyeom">Yangnyeom</button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-sauce="Honey butter">Honey butter</button>
           </div>
-          <button type="button" class="add" data-add="chicken">Add to order</button>
+          <div class="row">
+            <div class="step" aria-label="Quantity for The Crunch Bucket">
+              <button type="button" aria-label="Less" data-qty-dec="chicken">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M3 9h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </button>
+              <span data-qty-val="chicken">1</span>
+              <button type="button" aria-label="More" data-qty-inc="chicken">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M3 9h12M9 3v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+            <button type="button" class="add" data-add="chicken">
+              <span class="lbl-default">Add to order</span>
+              <span class="lbl-done" aria-hidden="true">Added</span>
+            </button>
+          </div>
         </div>
         <button type="button" class="chev" aria-label="Back to top" data-next="0">
           <svg viewBox="0 0 34 20" fill="none" aria-hidden="true">
@@ -1130,6 +1583,9 @@
         </button>
       </section>
     </main>
+
+    <!-- Screen-reader live region -->
+    <div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Slide-over drawer for Bag, Our Kitchen, and Visit -->
     <div class="panel-backdrop" id="panelBackdrop" aria-hidden="true"></div>
@@ -1148,16 +1604,36 @@
 
     <script>
       (function () {
+        const siteHeader = document.getElementById('siteHeader');
         const track = document.getElementById('track');
         const sections = Array.from(document.querySelectorAll('section.sec'));
         const tabs = Array.from(document.querySelectorAll('.tab'));
         const tabsWrap = document.querySelector('.tabs');
         const line = document.querySelector('.line');
         const navButtons = Array.from(document.querySelectorAll('.links button'));
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const bagBtn = document.getElementById('bagBtn');
+        const menuBtn = document.getElementById('menuBtn');
+        const liveRegion = document.getElementById('liveRegion');
+        const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let reduced = reducedMQ.matches;
+
+        if (typeof reducedMQ.addEventListener === 'function') {
+          reducedMQ.addEventListener('change', (e) => {
+            reduced = e.matches;
+            if (reduced) {
+              sections.forEach((sec) => {
+                const media = sec.querySelector('.media');
+                if (media) finishSection(sec, media);
+              });
+            }
+          });
+        }
+
+        const STORAGE_KEY = 'hanok_house_bag_v1';
 
         let idx = 0;
         let busy = false;
+        let pendingTarget = null;
         let lastStepAt = 0;
         let queuedDir = 0;
         let queueTimer = null;
@@ -1173,16 +1649,62 @@
         let touchHandled = false;
 
         // Order state
-        let bibimbapQty = 1;
+        const qtyState = { bibimbap: 1, dumplings: 1, chicken: 1 };
         let selectedSauce = 'Soy garlic';
         const catalog = {
           bibimbap: { name: 'The Stone Bowl', price: 19, meta: 'Bibimbap' },
           dumplings: { name: 'The Steamer', price: 15, meta: 'Twelve pieces' },
           chicken: { name: 'The Crunch Bucket', price: 22, meta: '8 pieces' },
         };
-        let bag = [];
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function announce(msg) {
+          if (!liveRegion) return;
+          liveRegion.textContent = '';
+          requestAnimationFrame(() => {
+            liveRegion.textContent = msg;
+          });
+        }
+
+        function loadBag() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return [];
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) return [];
+            return parsed.filter(
+              (item) =>
+                item &&
+                typeof item.id === 'string' &&
+                typeof item.key === 'string' &&
+                catalog[item.key] &&
+                Number.isInteger(item.qty) &&
+                item.qty >= 1 &&
+                item.qty <= 20
+            );
+          } catch (_) {
+            return [];
+          }
+        }
+
+        function saveBag() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(bag));
+          } catch (_) {}
+        }
+
+        let bag = loadBag();
         let activePanel = null;
-        let orderPlaced = false;
+        let lastFocused = null;
+        let orderSaved = false;
 
         function placeLine() {
           const activeTab = tabs[idx];
@@ -1193,13 +1715,36 @@
           line.style.transform = 'translateX(' + (tabRect.left - wrapRect.left) + 'px)';
         }
 
+        function syncSectionInert() {
+          sections.forEach((sec, i) => {
+            const active = i === idx && !activePanel;
+            if (active) {
+              sec.removeAttribute('inert');
+              sec.removeAttribute('aria-hidden');
+            } else {
+              sec.setAttribute('inert', '');
+              sec.setAttribute('aria-hidden', 'true');
+            }
+          });
+        }
+
         function updateTabs() {
           tabs.forEach((t, i) => {
             const on = i === idx;
             t.classList.toggle('on', on);
             t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.setAttribute('tabindex', on ? '0' : '-1');
           });
+          syncSectionInert();
           placeLine();
+        }
+
+        function clearQueue() {
+          if (queueTimer) {
+            clearTimeout(queueTimer);
+            queueTimer = null;
+          }
+          queuedDir = 0;
         }
 
         function finishSection(sec, media) {
@@ -1234,9 +1779,10 @@
             finishSection(sec, media);
           };
 
+          // Faster failsafe so slow/throttled connections never hide dish info for 9s
           const failsafeTimer = setTimeout(() => {
             if (!started) done();
-          }, 9000);
+          }, 4500);
 
           const watch = () => {
             if (finished) return;
@@ -1255,6 +1801,13 @@
             started = true;
             media.classList.add('playing');
             rafId = requestAnimationFrame(watch);
+            // Warm only the next dish clip sequentially to avoid eager 15MB downloads
+            const nextSec = sections[i + 1];
+            const nextVid = nextSec && nextSec.querySelector('video');
+            if (nextVid && nextVid.preload !== 'auto') {
+              nextVid.preload = 'auto';
+              try { nextVid.load(); } catch (_) {}
+            }
           }, { once: true });
 
           video.addEventListener('ended', done, { once: true });
@@ -1275,12 +1828,21 @@
 
         function goTo(target) {
           const next = Math.max(0, Math.min(sections.length - 1, target));
-          if (next === idx || busy) return;
+          clearQueue();
+          if (next === idx) return;
+
+          if (busy) {
+            pendingTarget = next;
+            return;
+          }
 
           idx = next;
           lastStepAt = performance.now();
           updateTabs();
-          track.style.transform = 'translateY(-' + (idx * 100) + 'vh)';
+          track.style.transform = 'translateY(-' + (idx * 100) + '%)';
+
+          const names = ['The Stone Bowl', 'The Steamer', 'The Crunch Bucket'];
+          announce(names[idx]);
 
           if (reduced) {
             build(idx);
@@ -1291,6 +1853,13 @@
           setTimeout(() => {
             busy = false;
             build(idx);
+            if (pendingTarget !== null && pendingTarget !== idx) {
+              const queued = pendingTarget;
+              pendingTarget = null;
+              goTo(queued);
+            } else {
+              pendingTarget = null;
+            }
           }, 800);
         }
 
@@ -1318,9 +1887,9 @@
           goTo(next);
         }
 
-        // Wheel stepping
+        // Wheel stepping (respects Ctrl/Meta pinch-zoom)
         window.addEventListener('wheel', (e) => {
-          if (activePanel) return;
+          if (activePanel || e.ctrlKey || e.metaKey) return;
           e.preventDefault();
 
           const now = performance.now();
@@ -1388,14 +1957,46 @@
           }
         }, { passive: true });
 
-        // Keyboard stepping
+        // Focus trap inside modal panel
+        function getFocusableInPanel() {
+          return Array.from(
+            panel.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')
+          ).filter((el) => el.offsetParent !== null);
+        }
+
+        // Keyboard stepping (never hijacks Space on interactive elements)
         window.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && activePanel) {
-            closePanel();
+          if (activePanel) {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              closePanel();
+              return;
+            }
+            if (e.key === 'Tab') {
+              const focusable = getFocusableInPanel();
+              if (!focusable.length) return;
+              const first = focusable[0];
+              const last = focusable[focusable.length - 1];
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
             return;
           }
-          if (activePanel) return;
-          if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+
+          const interactiveTarget =
+            e.target && e.target.closest
+              ? e.target.closest('button, a, input, select, textarea, [role="tab"], [role="radio"]')
+              : null;
+
+          if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+            e.preventDefault();
+            step(1);
+          } else if (e.key === ' ' && !interactiveTarget) {
             e.preventDefault();
             step(1);
           } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
@@ -1404,11 +2005,24 @@
           }
         });
 
-        // Tabs
-        tabs.forEach((tab) => {
+        // Tabs (click + roving arrow keyboard navigation)
+        tabs.forEach((tab, tabIndex) => {
           tab.addEventListener('click', () => {
             closePanel();
-            goTo(parseInt(tab.dataset.tab, 10));
+            goTo(tabIndex);
+          });
+          tab.addEventListener('keydown', (e) => {
+            let nextTab = null;
+            if (e.key === 'ArrowRight') nextTab = (tabIndex + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft') nextTab = (tabIndex - 1 + tabs.length) % tabs.length;
+            else if (e.key === 'Home') nextTab = 0;
+            else if (e.key === 'End') nextTab = tabs.length - 1;
+            if (nextTab !== null) {
+              e.preventDefault();
+              tabs[nextTab].focus();
+              closePanel();
+              goTo(nextTab);
+            }
           });
         });
 
@@ -1424,38 +2038,62 @@
           });
         });
 
-        // Bibimbap quantity stepper
-        const qtyMinus = document.getElementById('qtyMinus');
-        const qtyPlus = document.getElementById('qtyPlus');
-        const qtyVal = document.getElementById('qtyVal');
-
-        function renderQty() {
-          qtyVal.textContent = String(bibimbapQty);
-          qtyMinus.disabled = bibimbapQty <= 1;
-          qtyPlus.disabled = bibimbapQty >= 9;
+        // Quantity steppers (consistent across all 3 dishes)
+        function renderQty(key) {
+          const valEl = document.querySelector('[data-qty-val="' + key + '"]');
+          const decBtn = document.querySelector('[data-qty-dec="' + key + '"]');
+          const incBtn = document.querySelector('[data-qty-inc="' + key + '"]');
+          if (valEl) valEl.textContent = String(qtyState[key]);
+          if (decBtn) decBtn.disabled = qtyState[key] <= 1;
+          if (incBtn) incBtn.disabled = qtyState[key] >= 9;
         }
 
-        qtyMinus.addEventListener('click', () => {
-          bibimbapQty = Math.max(1, bibimbapQty - 1);
-          renderQty();
-        });
-
-        qtyPlus.addEventListener('click', () => {
-          bibimbapQty = Math.min(9, bibimbapQty + 1);
-          renderQty();
-        });
-        renderQty();
-
-        // Chicken sauce selector
-        const sauceBtns = Array.from(document.querySelectorAll('.opts button'));
-        sauceBtns.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            selectedSauce = btn.dataset.sauce;
-            sauceBtns.forEach((b) => {
-              const on = b === btn;
-              b.classList.toggle('on', on);
-              b.setAttribute('aria-checked', on ? 'true' : 'false');
+        Object.keys(qtyState).forEach((key) => {
+          const decBtn = document.querySelector('[data-qty-dec="' + key + '"]');
+          const incBtn = document.querySelector('[data-qty-inc="' + key + '"]');
+          if (decBtn) {
+            decBtn.addEventListener('click', () => {
+              qtyState[key] = Math.max(1, qtyState[key] - 1);
+              renderQty(key);
+              announce(catalog[key].name + ' quantity ' + qtyState[key]);
             });
+          }
+          if (incBtn) {
+            incBtn.addEventListener('click', () => {
+              qtyState[key] = Math.min(9, qtyState[key] + 1);
+              renderQty(key);
+              announce(catalog[key].name + ' quantity ' + qtyState[key]);
+            });
+          }
+          renderQty(key);
+        });
+
+        // Chicken sauce selector (click + roving arrow keyboard navigation)
+        const sauceBtns = Array.from(document.querySelectorAll('.opts button'));
+        function selectSauce(btn, focusBtn) {
+          selectedSauce = btn.dataset.sauce;
+          sauceBtns.forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-checked', on ? 'true' : 'false');
+            b.setAttribute('tabindex', on ? '0' : '-1');
+          });
+          if (focusBtn) btn.focus();
+          announce('Sauce selected: ' + selectedSauce);
+        }
+
+        sauceBtns.forEach((btn, i) => {
+          btn.addEventListener('click', () => selectSauce(btn, false));
+          btn.addEventListener('keydown', (e) => {
+            let nextIdx = null;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (i + 1) % sauceBtns.length;
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (i - 1 + sauceBtns.length) % sauceBtns.length;
+            else if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = sauceBtns.length - 1;
+            if (nextIdx !== null) {
+              e.preventDefault();
+              selectSauce(sauceBtns[nextIdx], true);
+            }
           });
         });
 
@@ -1472,10 +2110,12 @@
           const total = bag.reduce((sum, item) => sum + item.qty, 0);
           bagCountEl.textContent = String(total);
           bagCountEl.hidden = total === 0;
+          bagBtn.setAttribute('aria-label', total > 0 ? 'Bag, ' + total + ' items' : 'Bag');
         }
+        updateBagCount();
 
         function addToBag(key, qty, variant) {
-          orderPlaced = false;
+          orderSaved = false;
           const id = variant ? key + ':' + variant : key;
           const existing = bag.find((item) => item.id === id);
           if (existing) {
@@ -1491,24 +2131,23 @@
               qty,
             });
           }
+          saveBag();
           updateBagCount();
+          const label = variant ? catalog[key].name + ' (' + variant + ')' : catalog[key].name;
+          announce('Added ' + qty + ' ' + label + ' to your bag');
         }
 
         document.querySelectorAll('[data-add]').forEach((btn) => {
           let timer = null;
           btn.addEventListener('click', () => {
             const key = btn.dataset.add;
-            if (key === 'bibimbap') {
-              addToBag(key, bibimbapQty, '');
-            } else if (key === 'chicken') {
-              addToBag(key, 1, selectedSauce);
-            } else {
-              addToBag(key, 1, '');
-            }
-            btn.textContent = 'Added';
+            const qty = qtyState[key] || 1;
+            const variant = key === 'chicken' ? selectedSauce : '';
+            addToBag(key, qty, variant);
+            btn.classList.add('added');
             clearTimeout(timer);
             timer = setTimeout(() => {
-              btn.textContent = 'Add to order';
+              btn.classList.remove('added');
             }, 1100);
           });
         });
@@ -1521,44 +2160,75 @@
 
         function renderBagPanel() {
           panelTitle.textContent = 'Your order';
-          if (orderPlaced) {
-            panelBody.innerHTML = '<p class="bag-confirmed">Order received. Your dishes are being prepared over the fire.</p><p>Pick up at the counter in 12–15 minutes.</p>';
-            panelFoot.hidden = true;
+          if (orderSaved) {
+            panelBody.innerHTML =
+              '<p class="bag-confirmed">Order preview saved in this browser.</p>' +
+              '<p>Online ordering and payment are not connected in this preview, so nothing has been sent to the kitchen.</p>';
+            panelFoot.hidden = false;
+            panelFoot.innerHTML = '<button type="button" class="bag-submit" id="newOrderBtn">Back to menu</button>';
+            const backBtn = document.getElementById('newOrderBtn');
+            if (backBtn) {
+              backBtn.addEventListener('click', () => {
+                orderSaved = false;
+                closePanel();
+              });
+            }
             return;
           }
           if (!bag.length) {
-            panelBody.innerHTML = '<p class="bag-empty">Your bag is empty. Select a dish to begin your order.</p>';
+            panelBody.innerHTML = '<p class="bag-empty">Your bag is empty. Choose a dish to start your order preview.</p>';
             panelFoot.hidden = true;
             return;
           }
           const subtotal = bag.reduce((sum, item) => sum + item.price * item.qty, 0);
           panelBody.innerHTML = bag
             .map(
-              (item) => `
-              <div class="bag-item" data-id="${item.id}">
-                <div>
-                  <div class="bag-item-name">${item.name}</div>
-                  <div class="bag-item-meta">${item.meta}</div>
-                  <div class="bag-item-controls">
-                    <button type="button" class="bag-qty-btn" data-bag-dec="${item.id}" aria-label="Less">−</button>
-                    <span>${item.qty}</span>
-                    <button type="button" class="bag-qty-btn" data-bag-inc="${item.id}" aria-label="More">+</button>
-                    <button type="button" class="bag-remove" data-bag-del="${item.id}">Remove</button>
-                  </div>
-                </div>
-                <div class="bag-item-price">$${item.price * item.qty}</div>
-              </div>`
+              (item) =>
+                '<div class="bag-item" data-id="' +
+                escapeHtml(item.id) +
+                '">' +
+                '<div>' +
+                '<div class="bag-item-name">' +
+                escapeHtml(item.name) +
+                '</div>' +
+                '<div class="bag-item-meta">' +
+                escapeHtml(item.meta) +
+                '</div>' +
+                '<div class="bag-item-controls">' +
+                '<button type="button" class="bag-qty-btn" data-bag-dec="' +
+                escapeHtml(item.id) +
+                '" aria-label="Less ' +
+                escapeHtml(item.name) +
+                '">−</button>' +
+                '<span>' +
+                item.qty +
+                '</span>' +
+                '<button type="button" class="bag-qty-btn" data-bag-inc="' +
+                escapeHtml(item.id) +
+                '" aria-label="More ' +
+                escapeHtml(item.name) +
+                '">+</button>' +
+                '<button type="button" class="bag-remove" data-bag-del="' +
+                escapeHtml(item.id) +
+                '">Remove</button>' +
+                '</div>' +
+                '</div>' +
+                '<div class="bag-item-price">$' +
+                item.price * item.qty +
+                '</div>' +
+                '</div>'
             )
             .join('');
 
           panelFoot.hidden = false;
-          panelFoot.innerHTML = `
-            <div class="bag-total">
-              <span class="bag-total-label">SUBTOTAL</span>
-              <span class="bag-total-val">$${subtotal}</span>
-            </div>
-            <button type="button" class="bag-submit" id="placeOrderBtn">Place order</button>
-          `;
+          panelFoot.innerHTML =
+            '<div class="bag-total">' +
+            '<span class="bag-total-label">SUBTOTAL</span>' +
+            '<span class="bag-total-val">$' +
+            subtotal +
+            '</span>' +
+            '</div>' +
+            '<button type="button" class="bag-submit" id="saveOrderBtn">Save order preview</button>';
 
           panelBody.querySelectorAll('[data-bag-dec]').forEach((b) => {
             b.addEventListener('click', () => {
@@ -1566,8 +2236,10 @@
               if (!item) return;
               item.qty -= 1;
               if (item.qty <= 0) bag = bag.filter((x) => x.id !== item.id);
+              saveBag();
               updateBagCount();
               renderBagPanel();
+              announce('Updated bag');
             });
           });
 
@@ -1576,54 +2248,127 @@
               const item = bag.find((x) => x.id === b.dataset.bagInc);
               if (!item) return;
               item.qty = Math.min(20, item.qty + 1);
+              saveBag();
               updateBagCount();
               renderBagPanel();
+              announce('Updated bag');
             });
           });
 
           panelBody.querySelectorAll('[data-bag-del]').forEach((b) => {
             b.addEventListener('click', () => {
-              bag = bag.filter((x) => x.id !== b.dataset.bagDel);
+              const id = b.dataset.bagDel;
+              bag = bag.filter((x) => x.id !== id);
+              saveBag();
               updateBagCount();
               renderBagPanel();
+              announce('Removed item from bag');
             });
           });
 
-          const submitBtn = document.getElementById('placeOrderBtn');
-          if (submitBtn) {
-            submitBtn.addEventListener('click', () => {
-              bag = [];
-              orderPlaced = true;
-              updateBagCount();
+          const saveBtn = document.getElementById('saveOrderBtn');
+          if (saveBtn) {
+            saveBtn.addEventListener('click', () => {
+              orderSaved = true;
               renderBagPanel();
+              announce('Order preview saved in this browser. Online ordering is not connected.');
             });
           }
         }
 
+        function setBackgroundInert(isInert) {
+          if (isInert) {
+            siteHeader.setAttribute('inert', '');
+            siteHeader.setAttribute('aria-hidden', 'true');
+            track.setAttribute('inert', '');
+            track.setAttribute('aria-hidden', 'true');
+          } else {
+            siteHeader.removeAttribute('inert');
+            siteHeader.removeAttribute('aria-hidden');
+            track.removeAttribute('inert');
+            track.removeAttribute('aria-hidden');
+            syncSectionInert();
+          }
+        }
+
         function openPanel(type) {
+          if (!activePanel) {
+            lastFocused = document.activeElement;
+          }
           activePanel = type;
           panel.hidden = false;
+
+          bagBtn.setAttribute('aria-expanded', type === 'bag' ? 'true' : 'false');
+          menuBtn.setAttribute('aria-expanded', type === 'nav' ? 'true' : 'false');
+
           if (type === 'bag') {
+            setActiveNav('menu');
             renderBagPanel();
+          } else if (type === 'nav') {
+            setActiveNav('menu');
+            panelTitle.textContent = 'Hanok House';
+            const dishNames = [
+              ['The Stone Bowl', '$19'],
+              ['The Steamer', '$15'],
+              ['The Crunch Bucket', '$22'],
+            ];
+            panelBody.innerHTML =
+              '<div class="nav-sheet-list">' +
+              dishNames
+                .map(
+                  (d, i) =>
+                    '<button type="button" class="nav-sheet-item' +
+                    (i === idx ? ' active' : '') +
+                    '" data-sheet-tab="' +
+                    i +
+                    '"><span>' +
+                    escapeHtml(d[0]) +
+                    '</span><span>' +
+                    escapeHtml(d[1]) +
+                    '</span></button>'
+                )
+                .join('') +
+              '<button type="button" class="nav-sheet-item" data-sheet-panel="kitchen"><span>Our Kitchen</span><span>STORY</span></button>' +
+              '<button type="button" class="nav-sheet-item" data-sheet-panel="visit"><span>Visit</span><span>INFO</span></button>' +
+              '</div>';
+            panelFoot.hidden = true;
+            panelBody.querySelectorAll('[data-sheet-tab]').forEach((b) => {
+              b.addEventListener('click', () => {
+                const target = parseInt(b.dataset.sheetTab, 10);
+                closePanel();
+                goTo(target);
+              });
+            });
+            panelBody.querySelectorAll('[data-sheet-panel]').forEach((b) => {
+              b.addEventListener('click', () => {
+                openPanel(b.dataset.sheetPanel);
+              });
+            });
           } else if (type === 'kitchen') {
             setActiveNav('kitchen');
             panelTitle.textContent = 'Our Kitchen';
             panelBody.innerHTML =
               '<p>Hanok House serves three night-market staples built over live fire, bamboo steam, and seasoned cast iron.</p>' +
-              '<p>Every dolsot stone bowl is heated until the rice crusts at the edge. Dumplings are folded by hand each morning with pork and garlic chive. Our chicken is brined overnight and double-fried to order before tossing in soy garlic, yangnyeom, or honey butter glaze.</p>';
+              '<p>Every dolsot stone bowl is heated until the rice crusts at the edge. Dumplings are folded by hand with pork and garlic chive. Our chicken is double-fried and tossed in soy garlic, yangnyeom, or honey butter glaze.</p>';
             panelFoot.hidden = true;
           } else if (type === 'visit') {
             setActiveNav('visit');
             panelTitle.textContent = 'Visit';
             panelBody.innerHTML =
-              '<div class="info-label">ADDRESS</div><div class="info-value">214 Mercer Street<br />Counter &amp; courtyard seating</div>' +
-              '<div class="info-label">HOURS</div><div class="info-value">Tue–Thu: 5:00 pm – 10:30 pm<br />Fri–Sun: 12:00 pm – 11:30 pm<br />Closed Mondays</div>' +
-              '<div class="info-label">CONTACT</div><div class="info-value">hello@hanokhouse.example<br />Walk-ins welcome</div>';
+              '<div class="info-label">EXPERIENCE</div><div class="info-value">Interactive digital menu preview for Hanok House.</div>' +
+              '<div class="info-label">ORDERING</div><div class="info-value">Bag selections are stored locally in your browser. Online ordering and reservations are not connected in this preview.</div>';
             panelFoot.hidden = true;
           }
+
+          setBackgroundInert(true);
+
+          // Double rAF guarantees the CSS transform transition runs cleanly in Safari/Firefox
           requestAnimationFrame(() => {
-            panel.classList.add('open');
-            panelBackdrop.classList.add('open');
+            requestAnimationFrame(() => {
+              panel.classList.add('open');
+              panelBackdrop.classList.add('open');
+              panelClose.focus();
+            });
           });
         }
 
@@ -1631,16 +2376,30 @@
           if (!activePanel) return;
           activePanel = null;
           setActiveNav('menu');
+          bagBtn.setAttribute('aria-expanded', 'false');
+          menuBtn.setAttribute('aria-expanded', 'false');
           panel.classList.remove('open');
           panelBackdrop.classList.remove('open');
+          setBackgroundInert(false);
+
           setTimeout(() => {
             if (!activePanel) panel.hidden = true;
-          }, 320);
+          }, 350);
+
+          if (lastFocused && typeof lastFocused.focus === 'function' && lastFocused.isConnected) {
+            lastFocused.focus();
+          }
+          lastFocused = null;
         }
 
-        document.getElementById('bagBtn').addEventListener('click', () => {
+        bagBtn.addEventListener('click', () => {
           if (activePanel === 'bag') closePanel();
           else openPanel('bag');
+        });
+
+        menuBtn.addEventListener('click', () => {
+          if (activePanel === 'nav') closePanel();
+          else openPanel('nav');
         });
 
         panelClose.addEventListener('click', closePanel);
@@ -1664,19 +2423,22 @@
           goTo(0);
         });
 
-        // Underline placement
+        // Initial underline & inert state
         window.addEventListener('resize', placeLine);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', placeLine);
+        }
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(placeLine);
         }
-        placeLine();
+        updateTabs();
 
-        // Build section 1 on load when canplaythrough fires or after 4s fallback
+        // Build section 1 immediately if buffered, on canplaythrough, or after 2.8s fallback
         const firstVideo = sections[0].querySelector('video');
-        if (reduced) {
+        if (reduced || firstVideo.readyState >= 3) {
           build(0);
         } else {
-          const initialTimer = setTimeout(() => build(0), 4000);
+          const initialTimer = setTimeout(() => build(0), 2800);
           firstVideo.addEventListener('canplaythrough', () => {
             clearTimeout(initialTimer);
             build(0);
