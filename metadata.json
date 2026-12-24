@@ -1,0 +1,6 @@
+{
+  "name": "Hanok House",
+  "description": "A modern Korean street-food kitchen drop-build menu featuring sizzling bibimbap, steamed dumplings, and double-fried chicken.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
